@@ -22,16 +22,18 @@ can actually check, and whether its verdicts line up with expert judgment.
 | Observations | 405,432 in the window from seven live networks, plus a 2025 EPA AQS baseline |
 | Events | 50 detected anomalies, stratified by pollutant |
 | Models | Llama 3 8B (run locally), GPT-5.4, Gemini 3.6 Flash |
-| Claims | 1,781 extracted, 514 scored by the frozen checker (corrected counts under Coverage results) |
+| Claims | 1,781 written by the models, 514 scored by the frozen checker (corrected counts under Coverage results) |
 | Preregistration | OSF `osf.io/hb92y`, registered 9 August 2026, public since 8 November 2026 ([doi:10.17605/OSF.IO/HB92Y](https://doi.org/10.17605/OSF.IO/HB92Y)) |
-| Paper | NeurIPS 2026 AI for Science workshop, poster; camera-ready submitted November 2026 |
+| Paper | NeurIPS 2026 AI for Science workshop, poster ([OpenReview](https://openreview.net/forum?id=qKP8OxiD5S)), public since 22 November 2026 |
+| Poster | AGU26, IN21D-2546, 8 December 2026 |
 | Status | First-author labels complete and analyzed. The second labeler's twelve events are in and analyzed; those results are held back while an independent atmospheric chemist labels. |
 
-The three models explained the same 50 events, and their explanations break down
-into 1,781 separate claims. The checker sorts each claim into one of ten types
-and compares it only against the kinds of measurement that can physically say
-something about that type. If none of them can, it doesn't guess. It gives no
-verdict.
+The three models explained the same 50 events. Each model wrote its explanation
+as a list of separate claims, up to three per reasoning step, and nothing splits
+or edits them afterward. That gives 1,781 claims. The checker sorts each claim
+into one of ten types and compares it only against the kinds of measurement
+that can physically say something about that type. If none of them can, it
+doesn't guess. It gives no verdict.
 
 The checker reached a verdict on 514 of the 1,781 claims, or 28.9 percent. Of
 the other 1,267, 860 were stopped at a first check because they didn't match the
@@ -114,11 +116,17 @@ Those counts come from the frozen checker, and later audits found defects in
 both of its stages. The grounding check misreads dates written out in words,
 some clock times, and units right before a sentence-final period. That stopped
 some claims wrongly and let 56 through only because a date or time sat next to a
-number. With just those fixes, 610 claims (34.3%) get a verdict. The corrected
-scorer described under the limits returns 401 (22.5%), but most of that drop
-comes from abstaining on the 99 claims whose meaning it reverses, not from the
-parsing fixes themselves. No version of the checker reaches a verdict on most
-claims.
+number. With just those fixes, 610 claims (34.3%) get a verdict.
+
+The workshop paper reports a fuller correction. Its grounding check also treats
+coordinates and durations as locators rather than measurements, and it scores
+with the corrected scorer described under the limits, minus that scorer's
+abstain list. That gives 620 (34.8%), a count that still includes the 99 claims
+whose meaning the scorer reverses. With the original grounding check, the
+corrected scorer gives 500 (28.1%), and 401 (22.5%) once it abstains on those
+99. Most of the drop from 514 to 401 comes from those abstentions rather than
+from the scorer's parsing fixes. No version of the checker reaches a verdict on
+most claims.
 
 Looked at another way, 235 of the 1,781 claims could never have been scored,
 whatever the instruments recorded. 209 don't fit any of the ten types, and
@@ -132,8 +140,10 @@ Coverage also isn't a fixed property of the sensor network. With the same
 events, the same stored evidence, and the same rules, the unscored share varies
 a lot between the three models. Part of that spread came from the grounding
 defect above, which fell mostly on one model. With it fixed, GPT-5.4 and Gemini
-3.6 Flash are checked at nearly the same rate and Llama 3 8B at less than half
-of it. A preregistered follow-up within the GPT-5.4 family
+3.6 Flash get verdicts at similar rates and Llama 3 8B far less often. Those
+corrected counts still include the 99 reversed verdicts, which fall unevenly
+across the models, so they can't rank GPT-5.4 against Gemini. A preregistered
+follow-up within the GPT-5.4 family
 ([osf.io/fy3zr](https://doi.org/10.17605/OSF.IO/FY3ZR)) found no drop in
 coverage at smaller sizes, so what causes that gap is still open. The per-model
 coverage numbers are in the workshop paper. Per-model verdict and label results
@@ -377,9 +387,8 @@ pytest -q
 uvicorn app.main:app --reload --port 8000
 ```
 
-With a local Postgres running, all 1,580 tests pass in under a minute on
-Python 3.13. Without one, the 8 Postgres integration tests skip (1,572 passed,
-8 skipped).
+The suite has 1,619 tests. Without a local Postgres, the 8 Postgres integration
+tests skip (1,611 passed, 8 skipped on Python 3.13).
 
 ### Common commands
 
